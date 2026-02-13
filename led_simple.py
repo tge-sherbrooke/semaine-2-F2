@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["RPi.GPIO"]
+# ///
 """
 Contrôle simple de 3 LEDs via GPIO.
 

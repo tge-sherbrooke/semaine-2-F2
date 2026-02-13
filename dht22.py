@@ -1,11 +1,18 @@
-#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = [
+#     "adafruit-circuitpython-dht",
+#     "adafruit-blinka",
+#     "rpi-gpio",
+# ]
+# ///
 """
 Lecture du capteur de température et d'humidité DHT22.
 
 À COMPLÉTER : Lisez la température et l'humidité relative
 
 Câblage DHT22 :
-- Pin 1 (VCC)  → 3.3V ou 5V
+- Pin 1 (VCC)  → 3.3V uniquement
 - Pin 2 (DATA) → GPIO 4 (avec résistance 10K vers VCC)
 - Pin 3 (NC)   → Non connecté
 - Pin 4 (GND)  → GND

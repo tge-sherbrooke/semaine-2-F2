@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["RPi.GPIO"]
+# ///
 """
 Effet chenillard sur 3 LEDs via GPIO.
 

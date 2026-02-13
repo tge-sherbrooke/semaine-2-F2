@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Milestone 2: DHT22 Sensor with Retry Logic (35 points)
 ======================================================

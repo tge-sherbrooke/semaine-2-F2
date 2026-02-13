@@ -1,4 +1,7 @@
-#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = []
+# ///
 """
 Test runner local pour le Formatif F2 - Semaine 2
 
@@ -252,7 +255,13 @@ def check_git_commits():
             if not commit.strip():
                 continue
             total_count += 1
-            if pattern.match(commit):
+            # git log --oneline outputs "hash message", strip the hash prefix
+            parts = commit.split(' ', 1)
+            if len(parts) >= 2:
+                message = parts[1]
+            else:
+                message = commit
+            if pattern.match(message):
                 valid_count += 1
 
         if total_count > 0:
@@ -307,7 +316,7 @@ def check_hardware():
     print_info("Vérification manuelle requise:")
     print("   - Le capteur est-il connecté sur GPIO 4?")
     print("   - La résistance 10KΩ est-elle en place?")
-    print("   - VCC est-il connecté (3.3V ou 5V)?")
+    print("   - VCC est-il connecté (3.3V uniquement)?")
 
     # Créer le marqueur matériel
     marker = Path(__file__).parent / ".test_markers" / "hardware_detected.txt"

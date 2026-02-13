@@ -107,7 +107,7 @@ Ce formatif vise a verifier que vous etes capable de :
 | Verte | 27 | 330Ω | GND |
 | Jaune | 22 | 330Ω | GND |
 
-⚠️ **Important** : La patte la plus longue de la LED (anode) va vers le GPIO. La patte courte (cathode) va vers la résistance, puis vers GND.
+⚠️ **Important** : Le circuit est : GPIO -> Resistance 330R -> Anode LED (patte longue) -> Cathode LED (patte courte) -> GND.
 
 ### Script à compléter : `led_simple.py`
 
@@ -144,6 +144,8 @@ Créez un effet chenillard où les LEDs s'allument successivement.
 ---
 
 ## Tâche 2 : Utilisation des branches Git
+
+> **Note** : L'utilisation des branches (`feature/led`, `feature/dht22`) est une **bonne pratique recommandee** pour organiser votre travail. Cependant, les tests automatiques ne verifient pas la presence des branches -- seuls les fichiers et la syntaxe sont valides.
 
 ### Format des messages de commit
 
@@ -211,20 +213,21 @@ Le DHT22 a 4 broches (ou 3 broches sur certains modules) :
 
 | Broche | Description | Connexion |
 |--------|-------------|-----------|
-| Pin 1 | VCC | 3.3V ou 5V |
+| Pin 1 | VCC | 3.3V |
 | Pin 2 | DATA | GPIO 4 (Broche 7) + résistance 10K vers VCC |
 | Pin 3 | NC | Non connecté |
 | Pin 4 | GND | GND |
 
-⚠️ **Important** : Une résistance de 10KΩ doit relier DATA à VCC (pull-up).
-Certains modules incluent déjà cette résistance sur le PCB.
+**Important** : Le DHT22 utilise 3.3V uniquement.
+
+⚠️ **Important** : Une résistance de 10KΩ doit relier DATA à VCC (pull-up) (certains modules DHT22 incluent deja une resistance pull-up integree).
 
 ### Schéma de connexion
 
 ```
 DHT22
 │
-├─ VCC (Pin 1) ──────────── 3.3V ou 5V
+├─ VCC (Pin 1) ──────────── 3.3V
 │
 ├─ DATA (Pin 2) ───┬──────── GPIO 4 (Broche 7)
 │                  │
@@ -265,10 +268,7 @@ while True:
 ### Tester le script
 
 ```bash
-# Installer les dépendances
-uv pip install adafruit-circuitpython-dht adafruit-blinka RPi.GPIO
-
-# Exécuter le script
+# Exécuter le script (les dépendances sont déclarées dans le fichier via PEP 723)
 uv run dht22.py
 ```
 
@@ -342,9 +342,6 @@ Cette approche garantit que vous avez **réellement** travaillé sur le matérie
 ## Résumé des commandes
 
 ```bash
-# ===== INSTALLER LES DÉPENDANCES =====
-uv pip install adafruit-circuitpython-dht adafruit-blinka RPi.GPIO
-
 # ===== ACTIVER GPIO (si nécessaire) =====
 sudo raspi-config nonint do_gpio 0
 

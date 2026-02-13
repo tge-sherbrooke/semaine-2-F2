@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Milestone 1: LED Control (25 points)
 =====================================
