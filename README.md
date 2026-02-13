@@ -7,6 +7,20 @@
 
 ---
 
+> **Pratique autonome** -- Ce formatif est une evaluation formative (non notee). Contrairement au laboratoire guide, vous devez completer les taches de maniere autonome. Les tests automatiques vous donnent une retroaction immediate a chaque push.
+
+## Ce que vous avez appris en labo
+
+Le laboratoire de la semaine 2 vous a guide a travers :
+
+- Controle d'une LED via GPIO (allumer, eteindre, clignoter)
+- Lecture du capteur DHT22 avec gestion d'erreurs (retry)
+- Workflow Git de base (clone, add, commit, push)
+
+Ce formatif vous demande d'appliquer ces competences de maniere autonome.
+
+---
+
 ## Progressive Milestones
 
 Ce formatif utilise des **jalons progressifs** avec retroaction detaillee:
