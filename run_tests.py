@@ -89,10 +89,10 @@ def check_led_scripts():
             print_error(f"Erreur de syntaxe: {error}")
 
         # Imports
-        required = ['RPi.GPIO', 'GPIO']
+        required = ['digitalio', 'board']
         valid, missing = check_python_imports(led_simple, required)
         if valid:
-            print_success("Imports RPi.GPIO présents")
+            print_success("Imports digitalio presents")
         else:
             print_warning(f"Imports manquants: {missing}")
 

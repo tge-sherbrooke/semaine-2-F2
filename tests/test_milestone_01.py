@@ -4,7 +4,7 @@ Milestone 1: LED Control (25 points)
 
 This milestone verifies that the student has:
 1. Created LED control scripts
-2. Used RPi.GPIO correctly
+2. Used CircuitPython digitalio correctly
 3. Run local tests on the Raspberry Pi
 
 These tests run in GitHub Actions (no hardware access).
@@ -52,9 +52,10 @@ def test_led_simple_script_exists():
         f"Actual: File not found at {script_path}\n\n"
         f"Suggestion: Create led_simple.py with your LED control code.\n"
         f"Example:\n"
-        f"  import RPi.GPIO as GPIO\n"
-        f"  GPIO.setmode(GPIO.BCM)\n"
-        f"  GPIO.setup(17, GPIO.OUT)\n"
+        f"  import board\n"
+        f"  import digitalio\n"
+        f"  led = digitalio.DigitalInOut(board.GP17)\n"
+        f"  led.direction = digitalio.Direction.OUTPUT\n"
     )
 
 
@@ -91,16 +92,17 @@ def test_led_simple_script_syntax():
 
 
 # ---------------------------------------------------------------------------
-# Test 1.3: RPi.GPIO Import (5 points)
+# Test 1.3: digitalio Import (5 points)
 # ---------------------------------------------------------------------------
-def test_rpi_gpio_import():
+def test_digitalio_import():
     """
-    Verify that led_simple.py imports RPi.GPIO.
+    Verify that led_simple.py imports digitalio and board.
 
-    Expected: 'import RPi.GPIO' or 'from RPi import GPIO'
+    Expected: 'import digitalio' and 'import board'
 
-    Suggestion: Add this import at the top of your script:
-        import RPi.GPIO as GPIO
+    Suggestion: Add these imports at the top of your script:
+        import board
+        import digitalio
     """
     script_path = REPO_ROOT / "led_simple.py"
 
@@ -109,33 +111,67 @@ def test_rpi_gpio_import():
 
     content = script_path.read_text()
 
-    has_gpio = any([
-        "import RPi.GPIO" in content,
-        "from RPi import GPIO" in content,
-        "from RPi.GPIO" in content,
+    # Check for digitalio import
+    has_digitalio = any([
+        "import digitalio" in content,
+        "from digitalio" in content,
     ])
 
-    if not has_gpio:
+    # Check for board import
+    has_board = any([
+        "import board" in content,
+        "from board" in content,
+    ])
+
+    # Check for forbidden RPi.GPIO usage
+    has_rpi_gpio = any([
+        "RPi.GPIO" in content,
+        "from RPi" in content,
+    ])
+
+    if has_rpi_gpio:
         pytest.fail(
             f"\n\n"
-            f"Expected: RPi.GPIO import for LED control\n"
-            f"Actual: No RPi.GPIO import found\n\n"
-            f"Suggestion: Add this import at the top of led_simple.py:\n"
+            f"Votre code utilise RPi.GPIO.\n"
+            f"Utilisez digitalio comme montre dans la theorie semaine 2.\n\n"
+            f"Remplacez:\n"
             f"  import RPi.GPIO as GPIO\n"
+            f"Par:\n"
+            f"  import board\n"
+            f"  import digitalio\n"
+        )
+
+    if not has_digitalio or not has_board:
+        missing = []
+        if not has_digitalio:
+            missing.append("digitalio")
+        if not has_board:
+            missing.append("board")
+
+        pytest.fail(
+            f"\n\n"
+            f"Votre code n'importe pas {' et '.join(missing)}.\n"
+            f"Ajoutez 'import board' et 'import digitalio' en haut de votre script.\n\n"
+            f"Exemple:\n"
+            f"  import board\n"
+            f"  import digitalio\n"
+            f"  led = digitalio.DigitalInOut(board.GP17)\n"
+            f"  led.direction = digitalio.Direction.OUTPUT\n"
         )
 
 
 # ---------------------------------------------------------------------------
-# Test 1.4: GPIO Mode Configuration (5 points)
+# Test 1.4: digitalio Configuration (5 points)
 # ---------------------------------------------------------------------------
-def test_gpio_mode_configuration():
+def test_digitalio_configuration():
     """
-    Verify that the script sets GPIO mode (BCM or BOARD).
+    Verify that the script configures LEDs with digitalio.
 
-    Expected: GPIO.setmode(GPIO.BCM) or GPIO.setmode(GPIO.BOARD)
+    Expected: DigitalInOut and Direction.OUTPUT usage
 
-    Suggestion: Set the GPIO mode before using pins:
-        GPIO.setmode(GPIO.BCM)  # Use BCM pin numbering
+    Suggestion: Configure each LED with:
+        led = digitalio.DigitalInOut(board.GP17)
+        led.direction = digitalio.Direction.OUTPUT
     """
     script_path = REPO_ROOT / "led_simple.py"
 
@@ -144,22 +180,33 @@ def test_gpio_mode_configuration():
 
     content = script_path.read_text()
 
-    has_setmode = any([
-        "GPIO.setmode" in content,
-        "setmode(" in content,
+    has_digitalinout = any([
+        "DigitalInOut" in content,
+        "digitalio.DigitalInOut" in content,
     ])
 
-    if not has_setmode:
+    has_direction = any([
+        "Direction.OUTPUT" in content,
+        "digitalio.Direction.OUTPUT" in content,
+    ])
+
+    if not has_digitalinout or not has_direction:
+        missing = []
+        if not has_digitalinout:
+            missing.append("DigitalInOut")
+        if not has_direction:
+            missing.append("Direction.OUTPUT")
+
         pytest.fail(
             f"\n\n"
-            f"Expected: GPIO mode configuration (BCM or BOARD)\n"
-            f"Actual: No GPIO.setmode() found\n\n"
-            f"Suggestion: Set the numbering mode before using GPIO pins:\n"
-            f"  GPIO.setmode(GPIO.BCM)   # BCM numbering (GPIO17, GPIO27...)\n"
-            f"  # or\n"
-            f"  GPIO.setmode(GPIO.BOARD)  # Physical pin numbers (pin 11...)\n"
-            f"\n"
-            f"We recommend GPIO.BCM for this course.\n"
+            f"Votre code doit configurer les LEDs avec digitalio.\n"
+            f"Element(s) manquant(s): {', '.join(missing)}\n\n"
+            f"Votre code doit configurer les LEDs avec\n"
+            f"digitalio.DigitalInOut(board.GPxx) et\n"
+            f"led.direction = digitalio.Direction.OUTPUT\n\n"
+            f"Exemple:\n"
+            f"  led_rouge = digitalio.DigitalInOut(board.GP17)\n"
+            f"  led_rouge.direction = digitalio.Direction.OUTPUT\n"
         )
 
 

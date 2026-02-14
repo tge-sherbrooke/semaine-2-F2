@@ -13,7 +13,7 @@
 
 Le laboratoire de la semaine 2 vous a guide a travers :
 
-- Controle d'une LED via GPIO (allumer, eteindre, clignoter)
+- Controle d'une LED via digitalio (allumer, eteindre, clignoter)
 - Lecture du capteur DHT22 avec gestion d'erreurs (retry)
 - Workflow Git de base (clone, add, commit, push)
 
@@ -27,7 +27,7 @@ Ce formatif utilise des **jalons progressifs** avec retroaction detaillee:
 
 | Jalon | Points | Verification |
 |-------|--------|-------------|
-| **Milestone 1** | 25 pts | Scripts LED avec RPi.GPIO |
+| **Milestone 1** | 25 pts | Scripts LED avec digitalio |
 | **Milestone 2** | 35 pts | DHT22 avec LOGIQUE DE RETRY (critique!) |
 | **Milestone 3** | 40 pts | Git workflow de base (clone/add/commit/push) |
 
@@ -64,134 +64,126 @@ Ce formatif vise a verifier que vous etes capable de :
 
 ## Workflow de soumission
 
-⚠️ **IMPORTANT** : Vous devez **exécuter les tests localement sur le Raspberry Pi AVANT de pousser**.
+**IMPORTANT** : Vous devez **executer les tests localement sur le Raspberry Pi AVANT de pousser**.
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    WORKLOAD FORMATIF F2                        │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  1. Créer une branche feature/led                               │
-│     └─ Compléter led_simple.py et led_rgb.py                   │
-│     └─ Tester sur le matériel                                   │
-│     └─ Commiter et fusionner dans main                         │
-│                                                                  │
-│  2. Créer une branche feature/dht22                            │
-│     └─ Compléter dht22.py                                        │
-│     └─ Tester sur le matériel                                   │
-│     └─ Commiter et fusionner dans main                         │
-│                                                                  │
-│  3. Exécuter les tests locaux                                   │
-│     └─ python3 run_tests.py                                    │
-│     └─ Corriger les erreurs                                    │
-│                                                                  │
-│  4. Pousser votre travail                                      │
-│     └─ git push origin main                                    │
-│                                                                  │
-│  5. GitHub Actions valide automatiquement                      │
-│     └─ Vérifie la syntaxe Python                              │
-│     └─ Vérifie les branches Git                                │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
+1. Creer une branche feature/led
+   - Completer led_simple.py et led_rgb.py
+   - Tester sur le materiel
+   - Commiter et fusionner dans main
+
+2. Creer une branche feature/dht22
+   - Completer dht22.py
+   - Tester sur le materiel
+   - Commiter et fusionner dans main
+
+3. Executer les tests locaux
+   - python3 run_tests.py
+   - Corriger les erreurs
+
+4. Pousser votre travail
+   - git push origin main
+
+5. GitHub Actions valide automatiquement
+   - Verifie la syntaxe Python
+   - Verifie les branches Git
 ```
 
 ---
 
-## Tâche 1 : Contrôle de LEDs via GPIO
+## Tache 1 : Controle de LEDs via GPIO
 
-### Câblage
+### Cablage
 
-| LED | GPIO | Résistance | Vers |
+| LED | GPIO | Resistance | Vers |
 |-----|------|-----------|------|
-| Rouge | 17 | 330Ω | GND |
-| Verte | 27 | 330Ω | GND |
-| Jaune | 22 | 330Ω | GND |
+| Rouge | GP17 | 330R | GND |
+| Verte | GP27 | 330R | GND |
+| Jaune | GP22 | 330R | GND
 
-⚠️ **Important** : Le circuit est : GPIO -> Resistance 330R -> Anode LED (patte longue) -> Cathode LED (patte courte) -> GND.
+**Important** : Le circuit est : GPIO -> Resistance 330R -> Anode LED (patte longue) -> Cathode LED (patte courte) -> GND.
 
-### Script à compléter : `led_simple.py`
+### Script a completer : `led_simple.py`
 
-Complétez le script pour :
-1. Configurer le mode BCM
-2. Configurer les 3 broches en sortie
-3. Allumer et éteindre chaque LED successivement
+Completez le script pour :
+1. Configurer chaque LED avec `digitalio.DigitalInOut(board.GPxx)`
+2. Definir la direction en sortie : `led.direction = digitalio.Direction.OUTPUT`
+3. Allumer et eteindre chaque LED successivement
 
 ```python
-import RPi.GPIO as GPIO
-
-LED_ROUGE = 17
-LED_VERTE = 27
-LED_JAUNE = 22
+import board
+import digitalio
 
 # Configuration
-GPIO.setmode(GPIO.BCM)
-GPIO.setup([LED_ROUGE, LED_VERTE, LED_JAUNE], GPIO.OUT)
+led_rouge = digitalio.DigitalInOut(board.GP17)
+led_rouge.direction = digitalio.Direction.OUTPUT
 
 # Allumer la LED rouge
-GPIO.output(LED_ROUGE, GPIO.HIGH)
+led_rouge.value = True
 time.sleep(1)
-GPIO.output(LED_ROUGE, GPIO.LOW)
+led_rouge.value = False
 
-# ... faire de même pour verte et jaune
+# ... faire de meme pour verte et jaune
 
-GPIO.cleanup()
+# Liberer les ressources
+led_rouge.deinit()
 ```
 
 ### Bonus : `led_rgb.py`
 
-Créez un effet chenillard où les LEDs s'allument successivement.
+Creez un effet chenillard ou les LEDs s'allument successivement.
 
 ---
 
-## Tâche 2 : Utilisation des branches Git
+## Tache 2 : Utilisation des branches Git
 
 > **Note** : L'utilisation des branches (`feature/led`, `feature/dht22`) est une **bonne pratique recommandee** pour organiser votre travail. Cependant, les tests automatiques ne verifient pas la presence des branches -- seuls les fichiers et la syntaxe sont valides.
 
 ### Format des messages de commit
 
-Utilisez le format : `<type>(<portée>): <description>`
+Utilisez le format : `<type>(<portee>): <description>`
 
 | Type | Description |
 |------|-------------|
-| `feat` | Nouvelle fonctionnalité |
+| `feat` | Nouvelle fonctionnalite |
 | `fix` | Correction de bug |
 | `docs` | Documentation |
 | `test` | Tests |
 
 **Exemples** :
-- `feat(led): ajout contrôle LED rouge`
-- `feat(dht22): lecture température et humidité`
-- `fix(gpio): correction numéro de broche`
-- `docs: mise à jour README`
+- `feat(led): ajout controle LED rouge`
+- `feat(dht22): lecture temperature et humidite`
+- `fix(gpio): correction numero de broche`
+- `docs: mise a jour README`
 
 ### Workflow avec branches
 
 ```bash
-# Créer la branche pour les LEDs
+# Creer la branche pour les LEDs
 git checkout -b feature/led
 
-# Compléter et tester led_simple.py
+# Completer et tester led_simple.py
 git add led_simple.py
-git commit -m "feat(led): ajout contrôle simple des LEDs"
+git commit -m "feat(led): ajout controle simple des LEDs"
 
-# Compléter et tester led_rgb.py (bonus)
+# Completer et tester led_rgb.py (bonus)
 git add led_rgb.py
-git commit -m "feat(led): ajout effet chenillator"
+git commit -m "feat(led): ajout effet chenillard"
 
 # Fusionner dans main
 git checkout main
-git merge feature/led --no-ff -m "Merge feature/led - Contrôle LEDs complété"
+git merge feature/led --no-ff -m "Merge feature/led - Controle LEDs complete"
 
-# Créer la branche pour le DHT22
+# Creer la branche pour le DHT22
 git checkout -b feature/dht22
 
-# Compléter et tester dht22.py
+# Completer et tester dht22.py
 git add dht22.py
-git commit -m "feat(dht22): lecture température et humidité"
+git commit -m "feat(dht22): lecture temperature et humidite"
 
 # Fusionner dans main
 git checkout main
-git merge feature/dht22 --no-ff -m "Merge feature/dht22 - Capteur DHT22 complété"
+git merge feature/dht22 --no-ff -m "Merge feature/dht22 - Capteur DHT22 complete"
 
 # Pousser vers GitHub
 git push origin main
@@ -205,42 +197,42 @@ git log --graph --oneline --all
 
 ---
 
-## Tâche 3 : Lecture du capteur DHT22
+## Tache 3 : Lecture du capteur DHT22
 
-### Câblage DHT22
+### Cablage DHT22
 
 Le DHT22 a 4 broches (ou 3 broches sur certains modules) :
 
 | Broche | Description | Connexion |
 |--------|-------------|-----------|
 | Pin 1 | VCC | 3.3V |
-| Pin 2 | DATA | GPIO 4 (Broche 7) + résistance 10K vers VCC |
-| Pin 3 | NC | Non connecté |
+| Pin 2 | DATA | GPIO 4 (Broche 7) + resistance 10K vers VCC |
+| Pin 3 | NC | Non connecte |
 | Pin 4 | GND | GND |
 
 **Important** : Le DHT22 utilise 3.3V uniquement.
 
-⚠️ **Important** : Une résistance de 10KΩ doit relier DATA à VCC (pull-up) (certains modules DHT22 incluent deja une resistance pull-up integree).
+**Important** : Une resistance de 10KR doit relier DATA a VCC (pull-up) (certains modules DHT22 incluent deja une resistance pull-up integree).
 
-### Schéma de connexion
+### Schema de connexion
 
 ```
 DHT22
-│
-├─ VCC (Pin 1) ──────────── 3.3V
-│
-├─ DATA (Pin 2) ───┬──────── GPIO 4 (Broche 7)
-│                  │
-│                  └──────── résistance 10KΩ ──── VCC
-│
-├─ NC (Pin 3) ───────────── (non connecté)
-│
-└─ GND (Pin 4) ──────────── GND
+|
++- VCC (Pin 1) ------------ 3.3V
+|
++- DATA (Pin 2) ---+------- GPIO 4 (Broche 7)
+|                  |
+|                  +------- resistance 10KR ---- VCC
+|
++- NC (Pin 3) ------------- (non connecte)
+|
++- GND (Pin 4) ------------ GND
 ```
 
-### Script à compléter : `dht22.py`
+### Script a completer : `dht22.py`
 
-Complétez le script pour lire la température et l'humidité :
+Completez le script pour lire la temperature et l'humidite :
 
 ```python
 import board
@@ -256,8 +248,8 @@ while True:
         temperature = dht.temperature
         humidite = dht.humidity
 
-        print(f"Température: {temperature:.1f} °C")
-        print(f"Humidité: {humidite:.1f} %RH")
+        print(f"Temperature: {temperature:.1f} C")
+        print(f"Humidite: {humidite:.1f} %RH")
 
         time.sleep(2)  # Minimum 2 secondes entre les lectures
     except RuntimeError as e:
@@ -268,106 +260,103 @@ while True:
 ### Tester le script
 
 ```bash
-# Exécuter le script (les dépendances sont déclarées dans le fichier via PEP 723)
+# Executer le script (les dependances sont declarees dans le fichier via PEP 723)
 uv run dht22.py
 ```
 
 ---
 
-## Exécuter les tests locaux
+## Executer les tests locaux
 
-⚠️ **Ceci est l'étape obligatoire avant de pousser!**
+**Ceci est l'etape obligatoire avant de pousser!**
 
 ```bash
 python3 run_tests.py
 ```
 
 Le script `run_tests.py` va :
-1. ✅ Vérifier la syntaxe Python de tous les scripts
-2. ✅ Vérifier que les imports sont corrects
-3. ✅ Vérifier que les branches Git ont été créées
-4. ✅ Vérifier le format des messages de commit
-5. ✅ Valider le script DHT22 (protocole one-wire, pas de détection I²C)
-6. ✅ Créer des fichiers marqueurs dans `.test_markers/`
+1. Verifier la syntaxe Python de tous les scripts
+2. Verifier que les imports sont corrects
+3. Verifier que les branches Git ont ete creees
+4. Verifier le format des messages de commit
+5. Valider le script DHT22 (protocole one-wire, pas de detection I2C)
+6. Creer des fichiers marqueurs dans `.test_markers/`
 
 Si tous les tests passent, vous verrez :
 ```
-🎉 TOUS LES TESTS SONT PASSÉS!
+TOUS LES TESTS SONT PASSES!
 ```
 
 ---
 
 ## Pousser votre travail
 
-Une fois les tests passés :
+Une fois les tests passes :
 
 ```bash
 git add .
-git commit -m "feat: formatif F2 complété"
+git commit -m "feat: formatif F2 complete"
 git push origin main
 ```
 
-GitHub Actions validera automatiquement que vous avez exécuté les tests.
+GitHub Actions validera automatiquement que vous avez execute les tests.
 
 ---
 
 ## Livrables
 
-Dans ce dépôt, vous devez avoir :
+Dans ce depot, vous devez avoir :
 
-- [ ] `led_simple.py` — Script de contrôle des LEDs complété
-- [ ] `led_rgb.py` — Script chenillator (bonus)
-- [ ] `dht22.py` — Script de lecture du DHT22 complété
+- [ ] `led_simple.py` -- Script de controle des LEDs complete
+- [ ] `led_rgb.py` -- Script chenillard (bonus)
+- [ ] `dht22.py` -- Script de lecture du DHT22 complete
 - [ ] Historique Git avec branches `feature/led` et `feature/dht22`
-- [ ] Messages de commit au format conventionné
-- [ ] `.test_markers/` — Dossier créé par `run_tests.py`
+- [ ] Messages de commit au format conventionne
+- [ ] `.test_markers/` -- Dossier cree par `run_tests.py`
 
 ---
 
 ## Comprendre la validation
 
-### Pourquoi exécuter `run_tests.py` AVANT de pousser ?
+### Pourquoi executer `run_tests.py` AVANT de pousser ?
 
 Le formatif F2 utilise une validation en deux temps :
 
-| Étape | Où | Ce qui est validé |
+| Etape | Ou | Ce qui est valide |
 |-------|----|-------------------|
-| **run_tests.py** | Sur Raspberry Pi | - Syntaxe Python<br>- Imports corrects<br>- Branches Git créées<br>- Format des commits<br>- Scripts DHT22 vérifiés |
-| **GitHub Actions** | Automatique après push | - Les marqueurs existent<br>- Syntaxe Python valide<br>- Structure des fichiers |
+| **run_tests.py** | Sur Raspberry Pi | Syntaxe Python, imports corrects, branches Git, format des commits, scripts DHT22 |
+| **GitHub Actions** | Automatique apres push | Les marqueurs existent, syntaxe Python valide, structure des fichiers |
 
-Cette approche garantit que vous avez **réellement** travaillé sur le matériel tout en bénéficiant de l'automatisation GitHub.
+Cette approche garantit que vous avez **reellement** travaille sur le materiel tout en beneficiant de l'automatisation GitHub.
 
 ---
 
-## Résumé des commandes
+## Resume des commandes
 
 ```bash
-# ===== ACTIVER GPIO (si nécessaire) =====
-sudo raspi-config nonint do_gpio 0
-
-# ===== BRANCHE ET COMPLÉTER LED =====
+# ===== BRANCHE ET COMPLETER LED =====
 git checkout -b feature/led
-# ... compléter led_simple.py ...
+# ... completer led_simple.py ...
 uv run led_simple.py
 git add led_simple.py
-git commit -m "feat(led): ajout contrôle simple des LEDs"
+git commit -m "feat(led): ajout controle simple des LEDs"
 
 # ===== FUSIONNER DANS MAIN =====
 git checkout main
 git merge feature/led --no-ff
 
-# ===== BRANCHE ET COMPLÉTER DHT22 =====
+# ===== BRANCHE ET COMPLETER DHT22 =====
 git checkout -b feature/dht22
-# ... compléter dht22.py ...
+# ... completer dht22.py ...
 uv run dht22.py
 git add dht22.py
-git commit -m "feat(dht22): lecture température et humidité"
+git commit -m "feat(dht22): lecture temperature et humidite"
 
 # ===== FUSIONNER DANS MAIN =====
 git checkout main
 git merge feature/dht22 --no-ff
 
-# ===== EXÉCUTER LES TESTS =====
+# ===== EXECUTER LES TESTS =====
 python3 run_tests.py
 
 # ===== POUSSER =====
@@ -378,11 +367,11 @@ git push origin main
 
 ## Ressources
 
-- [Guide de l'étudiant](../../deliverables/activites/semaine-2/labo/guide-étudiant.md)
-- [Guide de dépannage](../../deliverables/activites/semaine-2/labo/guide-depannage.md)
-- [Documentation RPi.GPIO](https://sourceforge.net/p/raspberry-gpio-python/wiki/)
+- [Guide de l'etudiant](../../deliverables/activites/semaine-2/labo/guide-etudiant.md)
+- [Guide de depannage](../../deliverables/activites/semaine-2/labo/guide-depannage.md)
+- [Documentation CircuitPython digitalio](https://docs.circuitpython.org/en/latest/shared-bindings/digitalio/)
 - [Documentation Adafruit DHT](https://learn.adafruit.com/dht)
 
 ---
 
-Bonne chance ! 🚀
+Bonne chance!

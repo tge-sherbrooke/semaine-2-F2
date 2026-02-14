@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["adafruit-circuitpython-dht", "adafruit-blinka", "RPi.GPIO"]
+# dependencies = ["adafruit-circuitpython-dht", "adafruit-blinka"]
 # ///
 """
 Local Hardware Validation for Formatif F2
@@ -103,13 +103,14 @@ def check_led_scripts():
         fail(f"Syntax error on line {e.lineno}: {e.msg}")
         return False
 
-    # Check for GPIO usage
-    if "GPIO" not in content:
-        fail("No GPIO usage found in led_simple.py")
-        print("\n  Add: import RPi.GPIO as GPIO")
+    # Check for digitalio usage
+    if "digitalio" not in content or "board" not in content:
+        fail("No digitalio/board usage found in led_simple.py")
+        print("\n  Add: import board")
+        print("  Add: import digitalio")
         return False
 
-    success("RPi.GPIO import found")
+    success("digitalio import found")
 
     # Check led_rgb.py (optional)
     rgb_path = Path(__file__).parent / "led_rgb.py"
@@ -272,7 +273,7 @@ def check_hardware():
 
     # Test LED (if possible)
     info("LED hardware test requires manual verification")
-    info("  - Connect LED to GPIO 17 (or your chosen pin)")
+    info("  - Connect LED to GP17 (or your chosen pin)")
     info("  - Run your led_simple.py to verify")
 
     # Test DHT22 (if possible)
