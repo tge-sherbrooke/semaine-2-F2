@@ -1,63 +1,72 @@
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["RPi.GPIO"]
+# dependencies = ["adafruit-blinka"]
 # ///
 """
-Contrôle simple de 3 LEDs via GPIO.
+Controle simple de 3 LEDs via digitalio.
 
-À COMPLÉTER : Ajoutez le code pour contrôler 3 LEDs
-- LED rouge sur GPIO 17
-- LED verte sur GPIO 27
-- LED jaune sur GPIO 22
+A COMPLETER : Ajoutez le code pour controler 3 LEDs
+- LED rouge sur GP17
+- LED verte sur GP27
+- LED jaune sur GP22
 
-Câblage :
-- LED rouge : GPIO 17 → résistance 330Ω → GND
-- LED verte : GPIO 27 → résistance 330Ω → GND
-- LED jaune : GPIO 22 → résistance 330Ω → GND
+Cablage :
+- LED rouge : GP17 -> resistance 330R -> GND
+- LED verte : GP27 -> resistance 330R -> GND
+- LED jaune : GP22 -> resistance 330R -> GND
 """
 
 import time
-import RPi.GPIO as GPIO
+import board
+import digitalio
 
-# Configuration des broches GPIO
-LED_ROUGE = 17
-LED_VERTE = 27
-LED_JAUNE = 22
+# Configuration des LEDs
+led_rouge = digitalio.DigitalInOut(board.GP17)
+led_rouge.direction = digitalio.Direction.OUTPUT
 
-# TODO : Configurer le mode BCM
-# GPIO.setmode(GPIO.???)
+led_verte = digitalio.DigitalInOut(board.GP27)
+led_verte.direction = digitalio.Direction.OUTPUT
 
-# TODO : Configurer les broches en sortie
-# GPIO.setup(..., GPIO.OUT)
+led_jaune = digitalio.DigitalInOut(board.GP22)
+led_jaune.direction = digitalio.Direction.OUTPUT
+
+# TODO : Configurer la direction de chaque LED en sortie
+# led.direction = digitalio.Direction.OUTPUT
+
 
 def allumer_toutes():
     """Allume toutes les LEDs."""
-    # TODO : Implémenter
+    # TODO : Implementer avec led.value = True
     pass
 
+
 def eteindre_toutes():
-    """Éteint toutes les LEDs."""
-    # TODO : Implémenter
+    """Eteint toutes les LEDs."""
+    # TODO : Implementer avec led.value = False
     pass
+
 
 def main():
     """Fonction principale."""
-    print("Contrôle de 3 LEDs")
-    print("Rouge = GPIO 17, Verte = GPIO 27, Jaune = GPIO 22")
+    print("Controle de 3 LEDs")
+    print("Rouge = GP17, Verte = GP27, Jaune = GP22")
     print("Appuyez sur Ctrl+C pour quitter")
 
     try:
         while True:
             # TODO : Allumer chaque LED une par une
             # avec 1 seconde d'intervalle
+            # Exemple : led_rouge.value = True
             pass
 
     except KeyboardInterrupt:
         print("\nAu revoir!")
     finally:
-        # TODO : Nettoyer les GPIO avant de quitter
-        # GPIO.cleanup()
-        pass
+        # Liberer les ressources GPIO
+        led_rouge.deinit()
+        led_verte.deinit()
+        led_jaune.deinit()
+
 
 if __name__ == "__main__":
     main()
